@@ -20,11 +20,16 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04 # 24.04 libguestfs (passt) fails under the runner's userns restriction
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40 # 24.04 libguestfs (passt) fails under the runner's userns restriction
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y qemu-utils libguestfs-tools cloud-guest-utils
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-utils libguestfs-tools cloud-guest-utils
       - name: Relax userns restriction (belt-and-suspenders)
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Build OVA
