@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OVF descriptor for the Joopler vSphere collector appliance. Placeholders
+     (@...@) are filled by build-ova.sh. Config fields use guestinfo-prefixed
+     property keys so the guest reads them directly via vmware-rpctool. -->
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1"
+          xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1"
+          xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData"
+          xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData"
+          xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References>
+    <File ovf:href="@VMDK_FILE@" ovf:id="file1" ovf:size="@VMDK_SIZE@"/>
+  </References>
+  <DiskSection>
+    <Info>Virtual disk information</Info>
+    <Disk ovf:capacity="@DISK_CAPACITY@" ovf:capacityAllocationUnits="byte"
+          ovf:diskId="vmdisk1" ovf:fileRef="file1"
+          ovf:format="http://www.vmware.com/interfaces/specifications/vmdk.html#streamOptimized"
+          ovf:populatedSize="@POPULATED_SIZE@"/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>The list of logical networks</Info>
+    <Network ovf:name="VM Network"><Description>The VM Network</Description></Network>
+  </NetworkSection>
+  <VirtualSystem ovf:id="joopler-vsphere-collector">
+    <Info>Joopler vSphere Collector</Info>
+    <Name>joopler-vsphere-collector</Name>
+    <OperatingSystemSection ovf:id="94" vmw:osType="ubuntu64Guest">
+      <Info>Ubuntu Linux (64-bit)</Info>
+    </OperatingSystemSection>
+    <ProductSection ovf:required="false">
+      <Info>Joopler collector configuration</Info>
+      <Product>Joopler vSphere Collector</Product>
+      <Vendor>Joopler</Vendor>
+      <Version>1.0.0</Version>
+      <ProductUrl>https://joopler.com</ProductUrl>
+      <Property ovf:key="guestinfo.joopler.api_url" ovf:type="string" ovf:value="https://api.joopler.com" ovf:userConfigurable="true">
+        <Label>Joopler API URL</Label><Description>Leave as default unless self-hosting.</Description>
+      </Property>
+      <Property ovf:key="guestinfo.joopler.token" ovf:type="string" ovf:password="true" ovf:userConfigurable="true">
+        <Label>Joopler collector token</Label><Description>The jpc_ token from Joopler &gt; Integrations &gt; VMware.</Description>
+      </Property>
+      <Property ovf:key="guestinfo.joopler.vcenter" ovf:type="string" ovf:userConfigurable="true">
+        <Label>Joopler vCenter name</Label><Description>The vCenter identifier as named in Joopler.</Description>
+      </Property>
+      <Property ovf:key="guestinfo.joopler.vcenter_url" ovf:type="string" ovf:userConfigurable="true">
+        <Label>vCenter URL</Label><Description>e.g. https://vcenter.corp.example.com</Description>
+      </Property>
+      <Property ovf:key="guestinfo.joopler.vcenter_user" ovf:type="string" ovf:userConfigurable="true">
+        <Label>vCenter read-only user</Label><Description>A read-only service account (e.g. svc-joopler@vsphere.local).</Description>
+      </Property>
+      <Property ovf:key="guestinfo.joopler.vcenter_password" ovf:type="string" ovf:password="true" ovf:userConfigurable="true">
+        <Label>vCenter password</Label><Description>Password for the read-only service account.</Description>
+      </Property>
+      <Property ovf:key="guestinfo.joopler.vcenter_insecure" ovf:type="boolean" ovf:value="false" ovf:userConfigurable="true">
+        <Label>Skip TLS verification</Label><Description>Only for a self-signed vCenter certificate.</Description>
+      </Property>
+    </ProductSection>
+    <VirtualHardwareSection ovf:transport="com.vmware.guestInfo">
+      <Info>Virtual hardware requirements</Info>
+      <System>
+        <vssd:ElementName>Virtual Hardware Family</vssd:ElementName>
+        <vssd:InstanceID>0</vssd:InstanceID>
+        <vssd:VirtualSystemType>vmx-14</vssd:VirtualSystemType>
+      </System>
+      <Item>
+        <rasd:AllocationUnits>hertz * 10^6</rasd:AllocationUnits>
+        <rasd:Description>Number of Virtual CPUs</rasd:Description>
+        <rasd:ElementName>1 virtual CPU(s)</rasd:ElementName>
+        <rasd:InstanceID>1</rasd:InstanceID>
+        <rasd:ResourceType>3</rasd:ResourceType>
+        <rasd:VirtualQuantity>1</rasd:VirtualQuantity>
+      </Item>
+      <Item>
+        <rasd:AllocationUnits>byte * 2^20</rasd:AllocationUnits>
+        <rasd:Description>Memory Size</rasd:Description>
+        <rasd:ElementName>1024 MB of memory</rasd:ElementName>
+        <rasd:InstanceID>2</rasd:InstanceID>
+        <rasd:ResourceType>4</rasd:ResourceType>
+        <rasd:VirtualQuantity>1024</rasd:VirtualQuantity>
+      </Item>
+      <Item>
+        <rasd:Address>0</rasd:Address>
+        <rasd:Description>SCSI Controller</rasd:Description>
+        <rasd:ElementName>SCSI Controller 0</rasd:ElementName>
+        <rasd:InstanceID>3</rasd:InstanceID>
+        <rasd:ResourceSubType>VirtualSCSI</rasd:ResourceSubType>
+        <rasd:ResourceType>6</rasd:ResourceType>
+      </Item>
+      <Item>
+        <rasd:AddressOnParent>0</rasd:AddressOnParent>
+        <rasd:ElementName>Hard Disk 1</rasd:ElementName>
+        <rasd:HostResource>ovf:/disk/vmdisk1</rasd:HostResource>
+        <rasd:InstanceID>4</rasd:InstanceID>
+        <rasd:Parent>3</rasd:Parent>
+        <rasd:ResourceType>17</rasd:ResourceType>
+      </Item>
+      <Item>
+        <rasd:AutomaticAllocation>true</rasd:AutomaticAllocation>
+        <rasd:Connection>VM Network</rasd:Connection>
+        <rasd:ElementName>Network adapter 1</rasd:ElementName>
+        <rasd:InstanceID>5</rasd:InstanceID>
+        <rasd:ResourceSubType>VmxNet3</rasd:ResourceSubType>
+        <rasd:ResourceType>10</rasd:ResourceType>
+      </Item>
+    </VirtualHardwareSection>
+  </VirtualSystem>
+</Envelope>

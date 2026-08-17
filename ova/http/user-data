@@ -1,0 +1,28 @@
+#cloud-config
+# Ubuntu Server unattended install for the Joopler collector appliance build.
+# These credentials exist only for the Packer build (SSH provisioning); the
+# appliance runs the collector unattended and needs no interactive login in use.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  identity:
+    hostname: joopler-collector
+    username: joopler
+    # sha-512 crypt of "joopler" (build-only).
+    password: "$6$AFWvQN0eqJbTJ1Qe$l0xv8qM1AZnWefte4Iwqok7FZP8T3n7g22x/WMlQGP3g8n/d2Cvqyxm9zc5q82K0Yn8LhU1ZJehjGZ5klvM7n/"
+  ssh:
+    install-server: true
+    allow-pw: true
+  storage:
+    layout:
+      name: direct
+  packages:
+    - docker.io
+    - open-vm-tools
+  late-commands:
+    # Passwordless sudo for the build user so Packer can provision.
+    - echo 'joopler ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/90-joopler
+    - chmod 440 /target/etc/sudoers.d/90-joopler
+  shutdown: reboot

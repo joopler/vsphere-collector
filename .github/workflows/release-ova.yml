@@ -1,0 +1,46 @@
+name: Release collector OVA
+
+# Builds the vSphere collector appliance (OVA) from Ubuntu's cloud image with
+# libguestfs (no hypervisor) and attaches it to a GitHub Release. Push a v* tag
+# to cut a release, or run manually. The appliance runs the PUBLIC collector
+# container (ghcr.io/joopler/vsphere-collector) on a systemd timer.
+on:
+  workflow_dispatch:
+    inputs:
+      collector_image:
+        description: "Collector image to bake into the appliance"
+        default: "ghcr.io/joopler/vsphere-collector:preview"
+        required: false
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # attach the OVA to a release
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04 # 24.04 libguestfs (passt) fails under the runner's userns restriction
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y qemu-utils libguestfs-tools cloud-guest-utils
+      - name: Relax userns restriction (belt-and-suspenders)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Build OVA
+        working-directory: ova
+        env:
+          COLLECTOR_IMAGE: ${{ github.event.inputs.collector_image || 'ghcr.io/joopler/vsphere-collector:preview' }}
+          LIBGUESTFS_BACKEND: direct
+        run: sudo -E bash build-ova.sh
+      - name: Upload OVA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: joopler-vsphere-collector-ova
+          path: ova/build/joopler-vsphere-collector.ova
+          if-no-files-found: error
+      - name: Attach OVA to the release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ova/build/joopler-vsphere-collector.ova

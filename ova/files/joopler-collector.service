@@ -1,0 +1,9 @@
+[Unit]
+Description=Joopler vSphere collector run
+After=docker.service network-online.target vmtoolsd.service
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/joopler-collect.sh

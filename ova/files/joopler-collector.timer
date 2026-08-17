@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Joopler vSphere collector daily
+
+[Timer]
+# Shortly after boot, then daily with jitter so many appliances don't stampede.
+OnBootSec=3min
+OnCalendar=daily
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
